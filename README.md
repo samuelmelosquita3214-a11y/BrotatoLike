@@ -41,7 +41,7 @@ Each enemy has a 0.5-second contact cooldown. The player also receives 0.70 seco
 ### Player and shop
 
 Starting stats live on the `GameState` autoload: 100 max health, speed 200,
-damage 15, fire rate 1.0, bullet speed 400, armour 0, and XP and gold
+damage 15, fire rate 1.0, critical chance 5%, bullet speed 400, armour 0, and XP and gold
 multipliers of 1.0. Incoming damage is reduced by armour, but at least 1
 damage always gets through. After taking a hit, the player is invulnerable for
 0.70 seconds. Health is clamped at zero and the death event fires only once. Position is clamped 18 pixels in from each edge
@@ -55,6 +55,7 @@ on the buttons.
 | +25 Max HP | `max_health` | +25, and current health rises by 25 up to the new maximum | 8 |
 | +5 Damage | `damage` | +5 | 10 |
 | +0.3 Fire Rate | `fire_rate` | +0.3 | 12 |
+| +5% Critical Chance | `critical_chance` | +0.05 (5 percentage points) | 9 |
 | +30 Speed | `speed` | +30 | 6 |
 | +2 Armor | `armor` | +2 | 8 |
 | +80 Bullet Speed | `bullet_speed` | +80 | 7 |
