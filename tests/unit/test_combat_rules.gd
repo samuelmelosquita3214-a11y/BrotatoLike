@@ -42,8 +42,11 @@ func test_negative_damage_never_becomes_positive() -> void:
 
 func test_seeded_roll_does_not_depend_on_global_random_state() -> void:
 	seed(99)
-	var expected := randf()
+	randf()
+	var expected_next := randf()
+	seed(99)
+	randf()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 123
 	CombatRules.roll_critical(0.5, rng)
-	assert_eq(randf(), expected)
+	assert_eq(randf(), expected_next)
