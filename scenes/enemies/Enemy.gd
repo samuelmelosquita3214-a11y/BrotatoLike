@@ -10,10 +10,12 @@ var body_color := Color(0.85, 0.18, 0.18)
 var body_radius := 14.0
 var player: Node2D = null
 var contact_timer := 0.0
+var is_dead := false
 const CONTACT_RATE := 0.5
 
 const EnemyScaling = preload("res://scripts/logic/EnemyScaling.gd")
 const EnemyMovementRules = preload("res://scripts/logic/EnemyMovementRules.gd")
+const EnemyDamageRules = preload("res://scripts/logic/EnemyDamageRules.gd")
 const SEPARATION_RADIUS := 38.0
 
 func setup_type(type: String, wave: int) -> void:
@@ -88,11 +90,17 @@ func _draw() -> void:
 	draw_circle(Vector2(ex, ey), er * 0.5, Color.BLACK)
 
 func take_damage(amount: int) -> void:
-	health -= amount
+	if not EnemyDamageRules.can_receive_damage(is_dead):
+		return
+	health = EnemyDamageRules.remaining_health(health, amount)
 	if health <= 0:
 		die()
 
+
 func die() -> void:
+	if is_dead:
+		return
+	is_dead = true
 	GameState.add_xp(xp_value)
 	GameState.add_gold(gold_value)
 	queue_free()
