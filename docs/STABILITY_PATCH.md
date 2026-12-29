@@ -61,3 +61,11 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - Enemy neighbour positions are now refreshed every 0.12 seconds rather than rescanned on every physics frame. Steering still updates every physics frame using the cached local offsets. This reduces repeated scene-group queries, at the cost of slightly stale separation data between refreshes.
 - Enemies briefly flash white for 0.09 seconds when hit, then restore their type color. This gives immediate damage feedback without spawning particles or additional nodes.
 - This is a bounded-work optimization, not a measured performance result. Profile with a full 30-enemy arena on the target Android device before changing the cap or refresh interval.
+
+
+## Weapon target caching
+
+- The automatic weapon now reacquires the nearest enemy at most once every 0.18 seconds instead of scanning the complete enemy group on every shot.
+- The cached target is reacquired immediately when it becomes invalid or is marked dead. With no available target, the empty result is also cached until the refresh interval expires, avoiding a scan on every firing attempt.
+- The policy is isolated in `scripts/logic/TargetingRules.gd` and covered by six unit tests in `tests/unit/test_targeting_rules.gd`.
+- This reduces repeated target searches at high fire rates, but may aim at a target that is no longer the nearest for up to 0.18 seconds. Validate feel and CPU cost in a real Godot run before tuning.
