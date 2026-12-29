@@ -42,10 +42,6 @@ func _physics_process(delta: float) -> void:
 	var vp := get_viewport_rect().size
 	global_position = global_position.clamp(Vector2(18, 18), vp - Vector2(18, 18))
 
-	if flash_timer > 0.0:
-		flash_timer -= delta
-		if flash_timer <= 0.0:
-			queue_redraw()
 
 func _draw() -> void:
 	var col := Color.RED if flash_timer > 0.0 else Color(0.35, 0.75, 0.20)
