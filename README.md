@@ -31,12 +31,13 @@ Each spawn rolls a type:
 
 | Type | Chance | Speed | Base health | Base damage | XP | Gold |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Speeder | 25% | 160 | 15 | 8 | 3 | 1 |
-| Tank | 15% | 45 | 80 | 20 | 15 | 5 |
-| Normal | the rest | 80 | 30 | 10 | 5 | 2 |
+| Speeder | 20% | 160 | 15 | 8 | 3 | 1 |
+| Tank | 12% | 45 | 80 | 20 | 15 | 5 |
+| Ranged | 13% | 68 | 24 | 6 | 7 | 3 |
+| Normal | 55% | 80 | 30 | 10 | 5 | 2 |
 
 Health is multiplied by `1 + wave * 0.15` and damage by `1 + wave * 0.10`.
-Each enemy has a 0.5-second contact cooldown. The player also receives 0.70 seconds of global invulnerability after a hit, preventing multiple nearby enemies from applying damage simultaneously.
+Each enemy has a 0.5-second contact cooldown. Ranged enemies try to keep 165–275 px from the player and fire a light projectile every 2.4 seconds while the player is 120–420 px away. Enemy projectiles expire after 3.2 seconds and are limited to 24 active instances. The player also receives 0.70 seconds of global invulnerability after a hit, preventing multiple nearby enemies from applying damage simultaneously.
 
 ### Player and shop
 
