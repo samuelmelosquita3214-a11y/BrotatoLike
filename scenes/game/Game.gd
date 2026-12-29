@@ -126,6 +126,7 @@ func _open_shop() -> void:
 	in_shop = true
 	if touch_controls:
 		touch_controls.visible = false
+		touch_controls.call("reset_input_state")
 	get_tree().paused = true
 	_shop_items = []
 
@@ -249,6 +250,7 @@ func _open_level_up(level: int) -> void:
 	get_tree().paused = true
 	if touch_controls:
 		touch_controls.visible = false
+		touch_controls.call("reset_input_state")
 
 	level_up_layer = CanvasLayer.new()
 	level_up_layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -329,6 +331,7 @@ func _on_player_died() -> void:
 	game_over = true
 	if touch_controls:
 		touch_controls.visible = false
+		touch_controls.call("reset_input_state")
 	_pending_levels.clear()
 	get_tree().paused = true
 	_show_game_over()
