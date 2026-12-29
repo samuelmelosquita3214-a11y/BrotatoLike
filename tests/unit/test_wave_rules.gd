@@ -43,20 +43,23 @@ func test_live_enemy_limit_is_conservative_initial_mobile_target() -> void:
 
 func test_enemy_type_thresholds() -> void:
 	assert_eq(WaveRules.enemy_type_for_roll(0.0), "speeder")
-	assert_eq(WaveRules.enemy_type_for_roll(0.2499), "speeder")
-	assert_eq(WaveRules.enemy_type_for_roll(0.25), "tank")
-	assert_eq(WaveRules.enemy_type_for_roll(0.3999), "tank")
-	assert_eq(WaveRules.enemy_type_for_roll(0.40), "normal")
+	assert_eq(WaveRules.enemy_type_for_roll(0.1999), "speeder")
+	assert_eq(WaveRules.enemy_type_for_roll(0.20), "tank")
+	assert_eq(WaveRules.enemy_type_for_roll(0.3199), "tank")
+	assert_eq(WaveRules.enemy_type_for_roll(0.32), "ranged")
+	assert_eq(WaveRules.enemy_type_for_roll(0.4499), "ranged")
+	assert_eq(WaveRules.enemy_type_for_roll(0.45), "normal")
 	assert_eq(WaveRules.enemy_type_for_roll(0.9999), "normal")
 
 
 func test_enemy_type_distribution_over_uniform_rolls() -> void:
-	var counts := {"speeder": 0, "tank": 0, "normal": 0}
+	var counts := {"speeder": 0, "tank": 0, "ranged": 0, "normal": 0}
 	for i in range(1000):
 		counts[WaveRules.enemy_type_for_roll(i / 1000.0)] += 1
-	assert_eq(counts.speeder, 250)
-	assert_eq(counts.tank, 150)
-	assert_eq(counts.normal, 600)
+	assert_eq(counts.speeder, 200)
+	assert_eq(counts.tank, 120)
+	assert_eq(counts.ranged, 130)
+	assert_eq(counts.normal, 550)
 
 
 func test_display_seconds_rounds_up_and_never_goes_negative() -> void:
