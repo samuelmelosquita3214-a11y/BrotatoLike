@@ -93,6 +93,10 @@ func _end_wave() -> void:
 	wave_timer = INF
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		enemy.queue_free()
+	# Prevent projectiles from a completed wave carrying into the next one.
+	for group_name in ["projectiles", "enemy_projectiles"]:
+		for projectile in get_tree().get_nodes_in_group(group_name):
+			projectile.queue_free()
 	GameState.wave += 1
 	_open_shop()
 
