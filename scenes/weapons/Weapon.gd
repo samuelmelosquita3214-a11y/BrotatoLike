@@ -3,6 +3,7 @@ extends Node2D
 const BULLET_SCENE = preload("res://scenes/weapons/Bullet.tscn")
 const ProjectileRules = preload("res://scripts/logic/ProjectileRules.gd")
 const TargetingRules = preload("res://scripts/logic/TargetingRules.gd")
+const CombatRules = preload("res://scripts/logic/CombatRules.gd")
 
 var fire_timer := 0.0
 var target_refresh_timer := 0.0
@@ -28,10 +29,13 @@ func _shoot() -> void:
 	var bullet := BULLET_SCENE.instantiate()
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = global_position
+	var critical := CombatRules.roll_critical(float(GameState.stats.critical_chance))
+	var shot_damage := CombatRules.damage_for_hit(int(GameState.stats.damage), critical)
 	bullet.setup(
 		(target.global_position - global_position).normalized(),
 		float(GameState.stats.bullet_speed),
-		int(GameState.stats.damage)
+		shot_damage,
+		critical
 	)
 
 func _is_target_usable(candidate: Node2D) -> bool:
