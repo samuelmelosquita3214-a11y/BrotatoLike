@@ -11,7 +11,11 @@ var body_radius := 14.0
 var player: Node2D = null
 var contact_timer := 0.0
 var is_dead := false
+var hit_flash_timer := 0.0
+var separation_refresh_timer := 0.0
+var cached_separation_offsets: Array[Vector2] = []
 const CONTACT_RATE := 0.5
+const SEPARATION_REFRESH_INTERVAL := 0.12
 
 const EnemyScaling = preload("res://scripts/logic/EnemyScaling.gd")
 const EnemyMovementRules = preload("res://scripts/logic/EnemyMovementRules.gd")
@@ -50,21 +54,15 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 			return
 
-	var separation_offsets: Array[Vector2] = []
-	var separation_radius_squared := SEPARATION_RADIUS * SEPARATION_RADIUS
-	for other in get_tree().get_nodes_in_group("enemies"):
-		if other == self or not is_instance_valid(other):
-			continue
-		var other_node := other as Node2D
-		if other_node == null:
-			continue
-		var offset: Vector2 = global_position - other_node.global_position
-		if offset.length_squared() < separation_radius_squared:
-			separation_offsets.append(offset)
+	hit_flash_timer = maxf(0.0, hit_flash_timer - delta)
+	separation_refresh_timer -= delta
+	if separation_refresh_timer <= 0.0:
+		_refresh_separation_offsets()
+		separation_refresh_timer = SEPARATION_REFRESH_INTERVAL
 
 	velocity = EnemyMovementRules.steering_velocity(
 		player.global_position - global_position,
-		separation_offsets,
+		cached_separation_offsets,
 		speed
 	)
 	move_and_slide()
@@ -78,9 +76,24 @@ func _physics_process(delta: float) -> void:
 				contact_timer = CONTACT_RATE
 				break
 
+func _refresh_separation_offsets() -> void:
+	cached_separation_offsets.clear()
+	var separation_radius_squared := SEPARATION_RADIUS * SEPARATION_RADIUS
+	for other in get_tree().get_nodes_in_group("enemies"):
+		if other == self or not is_instance_valid(other):
+			continue
+		var other_node := other as Node2D
+		if other_node == null:
+			continue
+		var offset: Vector2 = global_position - other_node.global_position
+		if offset.length_squared() < separation_radius_squared:
+			cached_separation_offsets.append(offset)
+
+
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, body_radius, body_color)
-	draw_arc(Vector2.ZERO, body_radius, 0.0, TAU, 32, body_color.darkened(0.45), 2.5)
+	var current_color := Color.WHITE if hit_flash_timer > 0.0 else body_color
+	draw_circle(Vector2.ZERO, body_radius, current_color)
+	draw_arc(Vector2.ZERO, body_radius, 0.0, TAU, 32, current_color.darkened(0.45), 2.5)
 	var ex := body_radius * 0.36
 	var ey := -body_radius * 0.29
 	var er := body_radius * 0.22
@@ -93,6 +106,8 @@ func take_damage(amount: int) -> void:
 	if not EnemyDamageRules.can_receive_damage(is_dead):
 		return
 	health = EnemyDamageRules.remaining_health(health, amount)
+	hit_flash_timer = 0.09
+	queue_redraw()
 	if health <= 0:
 		die()
 
