@@ -36,5 +36,5 @@ func test_critical_hit_applies_multiplier() -> void:
 
 
 func test_negative_damage_never_becomes_positive() -> void:
-	assert_eq(CombatRules.damage_for_hit(-10, true), 1)
+	assert_eq(CombatRules.damage_for_hit(-10, true), 0)
 	assert_eq(CombatRules.damage_for_hit(-10, false), 0)
