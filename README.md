@@ -153,3 +153,6 @@ Enemies gently steer away from nearby enemies while continuing to pursue the pla
 
 
 Enemy defeat is guarded against duplicate reward grants: once an enemy reaches zero health, later hits are ignored while it is removed from the scene.
+
+
+Enemy crowd separation samples nearby enemies at a 0.12-second interval to reduce repeated group scans. Enemies also flash briefly when hit to make damage readable without extra particle nodes.
