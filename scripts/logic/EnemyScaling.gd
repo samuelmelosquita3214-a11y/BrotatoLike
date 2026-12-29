@@ -24,6 +24,8 @@ static func stats_for(type: String, wave: int, base: Dictionary) -> Dictionary:
 			return {"speed": 160.0, "health": int(15 * hp), "damage": int(8 * dmg), "xp_value": 3, "gold_value": 1}
 		"tank":
 			return {"speed": 45.0, "health": int(80 * hp), "damage": int(20 * dmg), "xp_value": 15, "gold_value": 5}
+		"ranged":
+			return {"speed": 68.0, "health": int(24 * hp), "damage": int(6 * dmg), "xp_value": 7, "gold_value": 3}
 		_:
 			return {
 				"speed": base.speed,
