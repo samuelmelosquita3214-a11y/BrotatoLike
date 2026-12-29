@@ -86,3 +86,11 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - Critical chance is clamped between 0% and 75%, and the damage helper preserves zero damage as zero. The pure rules are covered by seven unit tests, including deterministic seeded rolls and boundary handling.
 - The shop rules suite now checks the nine-entry upgrade pool and verifies that a run reset restores the 5% default.
 - This is a first balance pass. Validate actual critical frequency, readability on small screens, and upgrade economy during a full run before tuning values.
+
+
+## Critical chance cap and deterministic combat rolls
+
+- Critical chance is capped at 75% when an upgrade is applied, not only when a shot is rolled.
+- The critical chance upgrade is filtered out of both shop offers and level-up choices after the cap is reached, preventing wasted purchases and dead choices.
+- Supplying a seeded random-number generator to the critical roll no longer consumes the global random stream. This keeps deterministic combat tests isolated from unrelated game randomness.
+- Added tests for cap filtering, below-cap availability, clamped application, and global RNG isolation. These tests are authored but still require execution with Godot 4.6.3.
