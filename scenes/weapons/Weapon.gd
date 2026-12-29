@@ -1,6 +1,7 @@
 extends Node2D
 
 const BULLET_SCENE = preload("res://scenes/weapons/Bullet.tscn")
+const ProjectileRules = preload("res://scripts/logic/ProjectileRules.gd")
 
 var fire_timer := 0.0
 
@@ -8,9 +9,11 @@ func _process(delta: float) -> void:
 	fire_timer -= delta
 	if fire_timer <= 0.0:
 		_shoot()
-		fire_timer = 1.0 / float(GameState.stats.fire_rate)
+		fire_timer = ProjectileRules.fire_interval(float(GameState.stats.fire_rate))
 
 func _shoot() -> void:
+	if not ProjectileRules.can_spawn(get_tree().get_nodes_in_group("projectiles").size()):
+		return
 	var target := _nearest_enemy()
 	if target == null:
 		return
