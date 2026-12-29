@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+      - feat/mobile-survival-stability
 
 permissions:
   contents: read

@@ -23,8 +23,22 @@ func test_spawn_interval_is_floored() -> void:
 
 func test_spawn_interval_matches_original_formula() -> void:
 	for wave in range(0, 40):
-		var original: float = max(0.3, 2.0 - wave * 0.1)
+		var original: float = maxf(0.3, 2.0 - wave * 0.1)
 		assert_eq(WaveRules.spawn_interval(wave), original, "wave %d" % wave)
+
+
+func test_live_enemy_limit_allows_spawning_below_cap() -> void:
+	assert_true(WaveRules.can_spawn(0))
+	assert_true(WaveRules.can_spawn(WaveRules.MAX_LIVE_ENEMIES - 1))
+
+
+func test_live_enemy_limit_blocks_spawning_at_or_above_cap() -> void:
+	assert_false(WaveRules.can_spawn(WaveRules.MAX_LIVE_ENEMIES))
+	assert_false(WaveRules.can_spawn(WaveRules.MAX_LIVE_ENEMIES + 1))
+
+
+func test_live_enemy_limit_is_conservative_initial_mobile_target() -> void:
+	assert_eq(WaveRules.MAX_LIVE_ENEMIES, 30)
 
 
 func test_enemy_type_thresholds() -> void:

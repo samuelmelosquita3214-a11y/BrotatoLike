@@ -12,7 +12,8 @@ and fires on its own. There is no separate fire button.
 
 Defeated enemies award experience and gold. Experience raises your level.
 The first level needs 10 XP, and each later threshold is the previous one
-multiplied by 1.4. Levelling does not open a choice on its own. When the
+multiplied by 1.4. Each level-up pauses the run and offers three free upgrades;
+if one XP reward crosses several thresholds, the choices are queued. When the
 wave timer reaches zero, every enemy is removed, the wave number increases,
 and a shop offers three upgrades drawn at random. You can buy any you can
 afford, then continue. There is no win condition. Later waves spawn faster
@@ -66,25 +67,26 @@ Circles are drawn in code. There are no sprite or audio files.
 
 ## Controls
 
-Movement is read in `scenes/player/Player.gd` with
-`Input.get_axis("ui_left", "ui_right")` and
-`Input.get_axis("ui_up", "ui_down")`. This project does not define an input
-map, so the engine defaults for those actions apply. On Godot 4.6.3 they are
-the arrow keys, the gamepad D-pad, and the left stick. WASD is not bound.
+Movement supports keyboard/gamepad and a virtual joystick on touch screens. On
+touch devices, press and drag on the left 55% of the screen; the stick appears
+under the finger and supports analog movement. Keyboard defaults remain the
+arrow keys and gamepad D-pad/left stick. WASD is not bound.
 
 | Input | What it does |
 | --- | --- |
 | Arrow keys | Move |
 | Gamepad D-pad or left stick | Move, through the built-in `ui_left`, `ui_right`, `ui_up`, and `ui_down` actions |
+| Touch screen | Press and drag on the left 55% of the screen to move with the virtual joystick |
 | (none) | The weapon fires by itself at the nearest enemy, and only while an enemy exists |
-| Mouse click | Shop upgrades, Continue to Wave, and Play Again |
+| Mouse click or touch tap | Shop upgrades, level-up choices, Continue to Wave, and Play Again |
 
-Shop and death buttons are ordinary `Button` nodes. The scripts do not call
-`grab_focus()`, so keyboard or gamepad UI focus is not set up for them.
+Shop, level-up, and death screens use standard Godot `Button` controls.
+Keyboard and gamepad focus is set for the first level-up choice, but not for
+the shop or death-screen buttons.
 
 ## Accessibility notes
 
-**Input options.** Movement uses `ui_left`, `ui_right`, `ui_up`, and `ui_down` (Godot's built-in actions). Arrow keys and gamepad D-pad/left stick are bound by default. WASD is not bound. The weapon fires automatically; there is no fire button to press. Shop and death-screen buttons require a mouse click: `grab_focus()` is not called anywhere, so keyboard and gamepad navigation of those buttons is not available.
+**Input options.** Movement supports the built-in `ui_left`, `ui_right`, `ui_up`, and `ui_down` actions plus a virtual joystick on touch screens. On touch devices, press and drag on the left 55% of the screen. Arrow keys and gamepad D-pad/left stick are also supported; WASD is not bound. The weapon fires automatically; there is no fire button to press. Shop and death-screen buttons accept pointer/touch activation; keyboard and gamepad focus is not configured for those screens.
 
 **Colour reliance.** The HP counter in the HUD changes colour as health falls: white above 60%, orange between 30% and 60%, and red below 30% (`scenes/game/Game.gd`). The numeric HP value is always shown alongside the colour change, so the information is not conveyed by colour alone. Enemy types and the player are distinguished by circle size and fill colour; there is no text label or shape variation for enemy type in-game.
 
@@ -122,8 +124,9 @@ Godot can print a script error and still exit 0. Treat any `SCRIPT ERROR`,
 build. A headless editor import may also print `ERROR: Malformed message!`
 from the debug adapter. That line is not a script failure.
 
-GitHub Actions runs the same two commands on pull requests and on pushes to
-`master`. See [`.github/workflows/build.yml`](.github/workflows/build.yml).
+GitHub Actions runs import, boot, and headless logic tests on pull requests
+and pushes to `master` or `feat/mobile-survival-stability`. See
+[`.github/workflows/build.yml`](.github/workflows/build.yml).
 
 ## Layout
 
@@ -134,6 +137,8 @@ scenes/player/             Movement, health, armour
 scenes/enemies/            Chase behaviour and the three enemy types
 scenes/weapons/            Auto-fired weapon and bullets
 scripts/GameState.gd       Run stats, XP, gold, and the upgrade pool
+scripts/logic/              Pure wave, shop, XP, and touch-input rules
+tests/unit/                 Headless unit tests for gameplay rules
 ```
 
 ## Licence

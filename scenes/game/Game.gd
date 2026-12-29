@@ -5,6 +5,7 @@ const ENEMY_SCENE  = preload("res://scenes/enemies/Enemy.tscn")
 const WaveRules    = preload("res://scripts/logic/WaveRules.gd")
 const ShopRules    = preload("res://scripts/logic/ShopRules.gd")
 const LevelUpRules = preload("res://scripts/logic/LevelUpRules.gd")
+const TouchControlsScript = preload("res://scripts/logic/TouchControls.gd")
 
 var player: Node2D = null
 var wave_timer  := 0.0
@@ -15,6 +16,7 @@ var shop_layer: CanvasLayer = null
 var _shop_items: Array = []  # [{btn, upgrade}]
 var level_up_layer: CanvasLayer = null
 var _pending_levels: Array[int] = []
+var touch_controls: Control = null
 
 var hud_health: Label
 var hud_wave:   Label
@@ -23,11 +25,13 @@ var hud_timer:  Label
 var hud_level:  Label
 var hud_xp_bar: ProgressBar
 
+
 func _ready() -> void:
 	GameState.reset()
 	get_tree().paused = false
 	_setup_background()
 	_setup_hud()
+	_setup_touch_controls()
 
 	player = PLAYER_SCENE.instantiate()
 	player.died.connect(_on_player_died)
@@ -42,9 +46,11 @@ func _ready() -> void:
 
 	_start_wave()
 
+
 func _process(delta: float) -> void:
-	if in_shop:
+	if in_shop or game_over:
 		return
+
 	wave_timer  -= delta
 	spawn_timer -= delta
 
@@ -57,24 +63,47 @@ func _process(delta: float) -> void:
 	if WaveRules.is_wave_over(wave_timer):
 		_end_wave()
 
+
 # ── Wave flow ────────────────────────────────────────────────────────────────
 
+func _setup_touch_controls() -> void:
+	var touch_layer := CanvasLayer.new()
+	touch_layer.layer = 1
+	add_child(touch_layer)
+	touch_controls = Control.new()
+	touch_controls.set_script(TouchControlsScript)
+	touch_controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	touch_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch_layer.add_child(touch_controls)
+
+
 func _start_wave() -> void:
+	get_tree().paused = false
 	in_shop = false
+	if touch_controls:
+		touch_controls.visible = true
 	wave_timer  = WaveRules.WAVE_DURATION
 	spawn_timer = WaveRules.FIRST_SPAWN_DELAY
 	hud_wave.text = "Wave %d" % GameState.wave
 
+
 func _end_wave() -> void:
+	if in_shop or game_over:
+		return
 	wave_timer = INF
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		enemy.queue_free()
 	GameState.wave += 1
 	_open_shop()
 
+
 # ── Enemy spawning ───────────────────────────────────────────────────────────
 
 func _spawn_enemy() -> void:
+	var active_enemies := get_tree().get_nodes_in_group("enemies").size()
+	if not WaveRules.can_spawn(active_enemies):
+		return
+
 	var enemy = ENEMY_SCENE.instantiate()
 	var vp    := get_viewport_rect().size
 	var side  := randi() % 4
@@ -90,13 +119,19 @@ func _spawn_enemy() -> void:
 	var type := WaveRules.enemy_type_for_roll(randf())
 	enemy.setup_type(type, GameState.wave)
 
+
 # ── Shop ─────────────────────────────────────────────────────────────────────
 
 func _open_shop() -> void:
 	in_shop = true
+	if touch_controls:
+		touch_controls.visible = false
+		touch_controls.call("reset_input_state")
+	get_tree().paused = true
 	_shop_items = []
 
 	shop_layer = CanvasLayer.new()
+	shop_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(shop_layer)
 
 	var bg := ColorRect.new()
@@ -147,7 +182,7 @@ func _open_shop() -> void:
 		_shop_items.append({"btn": btn, "upgrade": upgrade})
 		inner.add_child(btn)
 
-	# Connect after building the full array so each closure captures correct index
+	# Connect after building the full array so each closure captures correct index.
 	for item in _shop_items:
 		var captured_item = item
 		item.btn.pressed.connect(func():
@@ -161,6 +196,7 @@ func _open_shop() -> void:
 	skip_btn.add_theme_font_size_override("font_size", 17)
 	skip_btn.pressed.connect(_close_shop)
 	inner.add_child(skip_btn)
+
 
 func _purchase_upgrade(item: Dictionary, gold_label: Label) -> void:
 	var upgrade: Dictionary = item.upgrade
@@ -184,6 +220,7 @@ func _purchase_upgrade(item: Dictionary, gold_label: Label) -> void:
 		if not other.btn.disabled:
 			other.btn.disabled = not ShopRules.can_afford(GameState.gold, other.upgrade)
 
+
 func _close_shop() -> void:
 	if shop_layer:
 		shop_layer.queue_free()
@@ -191,6 +228,7 @@ func _close_shop() -> void:
 	_shop_items = []
 	_start_wave()
 	_maybe_open_level_up()
+
 
 # ── Level-up choice ──────────────────────────────────────────────────────────
 # Pick 1 of 3 free upgrades from the shop pool on each level-up. Controlled by the
@@ -201,13 +239,18 @@ func _on_leveled_up(new_level: int) -> void:
 	# Deferred: level-ups fire from inside physics callbacks (an enemy dying).
 	call_deferred("_maybe_open_level_up")
 
+
 func _maybe_open_level_up() -> void:
 	if game_over or in_shop or level_up_layer != null or _pending_levels.is_empty():
 		return
 	_open_level_up(_pending_levels.pop_front())
 
+
 func _open_level_up(level: int) -> void:
 	get_tree().paused = true
+	if touch_controls:
+		touch_controls.visible = false
+		touch_controls.call("reset_input_state")
 
 	level_up_layer = CanvasLayer.new()
 	level_up_layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -263,6 +306,7 @@ func _open_level_up(level: int) -> void:
 	if first_button:
 		first_button.grab_focus()
 
+
 func _choose_level_up(upgrade: Dictionary) -> void:
 	GameState.apply_upgrade(upgrade)
 	if upgrade.stat == "max_health" and player and is_instance_valid(player):
@@ -271,19 +315,31 @@ func _choose_level_up(upgrade: Dictionary) -> void:
 	if level_up_layer:
 		level_up_layer.queue_free()
 		level_up_layer = null
-	get_tree().paused = false
+	if not game_over:
+		get_tree().paused = false
+	if _pending_levels.is_empty() and touch_controls:
+		touch_controls.visible = true
 	call_deferred("_maybe_open_level_up")
+
 
 # ── Death ────────────────────────────────────────────────────────────────────
 
 func _on_player_died() -> void:
+	if game_over:
+		return
 	in_shop = true
 	game_over = true
+	if touch_controls:
+		touch_controls.visible = false
+		touch_controls.call("reset_input_state")
 	_pending_levels.clear()
+	get_tree().paused = true
 	_show_game_over()
+
 
 func _show_game_over() -> void:
 	var layer := CanvasLayer.new()
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(layer)
 
 	var bg := ColorRect.new()
@@ -320,6 +376,7 @@ func _show_game_over() -> void:
 	btn.pressed.connect(func(): get_tree().reload_current_scene())
 	vbox.add_child(btn)
 
+
 # ── HUD ──────────────────────────────────────────────────────────────────────
 
 func _setup_background() -> void:
@@ -328,6 +385,7 @@ func _setup_background() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	move_child(bg, 0)
+
 
 func _setup_hud() -> void:
 	var canvas := CanvasLayer.new()
@@ -356,6 +414,7 @@ func _setup_hud() -> void:
 	hud_xp_bar.show_percentage = false
 	canvas.add_child(hud_xp_bar)
 
+
 func _make_label(txt: String) -> Label:
 	var lbl := Label.new()
 	lbl.text = txt
@@ -367,14 +426,17 @@ func _make_label(txt: String) -> Label:
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return lbl
 
+
 func _on_health_changed(current: int, maximum: int) -> void:
 	hud_health.text = "HP: %d/%d" % [current, maximum]
 	var pct := float(current) / float(maximum)
 	var col := Color.RED if pct < 0.3 else (Color(1.0, 0.65, 0.0) if pct < 0.6 else Color.WHITE)
 	hud_health.add_theme_color_override("font_color", col)
 
+
 func _on_gold_changed(amount: int) -> void:
 	hud_gold.text = "Gold: %d" % amount
+
 
 func _on_xp_changed(current: int, next: int) -> void:
 	hud_level.text = "Lv %d" % GameState.player_level
