@@ -54,7 +54,10 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 			return
 
-	hit_flash_timer = maxf(0.0, hit_flash_timer - delta)
+	if hit_flash_timer > 0.0:
+		hit_flash_timer = maxf(0.0, hit_flash_timer - delta)
+		if hit_flash_timer == 0.0:
+			queue_redraw()
 	separation_refresh_timer -= delta
 	if separation_refresh_timer <= 0.0:
 		_refresh_separation_offsets()
