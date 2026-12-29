@@ -156,3 +156,6 @@ Enemy defeat is guarded against duplicate reward grants: once an enemy reaches z
 
 
 Enemy crowd separation samples nearby enemies at a 0.12-second interval to reduce repeated group scans. Enemies also flash briefly when hit to make damage readable without extra particle nodes.
+
+
+The automatic weapon caches its nearest target for up to 0.18 seconds, refreshing immediately if that target dies or becomes invalid. The target-cache policy has dedicated unit tests.
