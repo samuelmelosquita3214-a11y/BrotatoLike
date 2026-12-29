@@ -93,7 +93,7 @@ func test_critical_upgrade_is_hidden_at_cap() -> void:
 	gs.stats.critical_chance = 0.75
 	var available := ShopRules.available_upgrades(_pool(), gs.stats)
 	for upgrade in available:
-		assert_ne(upgrade.stat, "critical_chance")
+		assert_true(upgrade.stat != "critical_chance")
 	gs.free()
 
 
