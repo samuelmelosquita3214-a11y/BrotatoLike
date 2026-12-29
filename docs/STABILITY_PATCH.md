@@ -40,3 +40,10 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - Stress-test dense enemy waves with high fire-rate upgrades and verify the active projectile count never exceeds 80.
 - Verify bullets still hit enemies correctly and disappear at arena edges on desktop and Android aspect ratios.
 - Measure frame time and memory on the target Android device; the cap is a conservative guard, not a device benchmark.
+
+
+## Enemy crowd movement
+
+- Enemies now blend direct pursuit of the player with a small separation steering force from nearby enemies inside a 38 px radius. This reduces exact overlap and makes crowds less visually stacked while preserving the original enemy speed.
+- The steering calculation is isolated in `EnemyMovementRules.gd` and covered by six deterministic tests (pursuit, speed bound, separation, symmetry, zero speed and zero target).
+- The current implementation scans the active enemy group per enemy physics tick. With the existing 30-enemy cap this is bounded, but it still needs profiling on the target phone before increasing the cap.
