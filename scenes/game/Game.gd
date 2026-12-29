@@ -172,7 +172,7 @@ func _open_shop() -> void:
 
 	inner.add_child(HSeparator.new())
 
-	var offers := ShopRules.roll_offers(GameState.UPGRADES)
+	var offers := ShopRules.roll_offers(ShopRules.available_upgrades(GameState.UPGRADES, GameState.stats))
 
 	for upgrade in offers:
 		var btn := Button.new()
@@ -294,7 +294,7 @@ func _open_level_up(level: int) -> void:
 	inner.add_child(HSeparator.new())
 
 	var first_button: Button = null
-	for upgrade in LevelUpRules.roll_choices(GameState.UPGRADES):
+	for upgrade in LevelUpRules.roll_choices(ShopRules.available_upgrades(GameState.UPGRADES, GameState.stats)):
 		var btn := Button.new()
 		btn.text = upgrade.label
 		btn.add_theme_font_size_override("font_size", 18)
