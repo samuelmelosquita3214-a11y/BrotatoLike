@@ -6,6 +6,7 @@ var direction := Vector2.RIGHT
 var speed := 400.0
 var damage := 15
 var lifetime := 3.0
+var is_critical := false
 
 
 func _ready() -> void:
@@ -16,10 +17,12 @@ func _ready() -> void:
 	monitorable = false
 
 
-func setup(dir: Vector2, spd: float, dmg: int) -> void:
+func setup(dir: Vector2, spd: float, dmg: int, critical: bool = false) -> void:
 	direction = dir.normalized()
 	speed = maxf(0.0, spd)
 	damage = maxi(0, dmg)
+	is_critical = critical
+	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -64,4 +67,4 @@ func _is_outside_viewport() -> bool:
 	)
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 5.0, Color(1.0, 0.9, 0.1))
+	draw_circle(Vector2.ZERO, 5.0 if not is_critical else 6.5, Color(1.0, 0.9, 0.1) if not is_critical else Color(1.0, 0.25, 0.12))
