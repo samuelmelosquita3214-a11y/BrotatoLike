@@ -10,9 +10,7 @@ static func normalized_chance(chance: float) -> float:
 
 
 static func roll_critical(chance: float, rng: RandomNumberGenerator = null) -> bool:
-	var roll := randf()
-	if rng != null:
-		roll = rng.randf()
+	var roll := rng.randf() if rng != null else randf()
 	return roll < normalized_chance(chance)
 
 
