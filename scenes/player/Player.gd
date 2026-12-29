@@ -6,9 +6,11 @@ const WEAPON_SCENE = preload("res://scenes/weapons/Weapon.tscn")
 
 var health: int
 var flash_timer := 0.0
+var touch_controls: Control = null
 
 func _ready() -> void:
 	add_to_group("player")
+	touch_controls = get_tree().get_first_node_in_group("touch_controls") as Control
 	health = int(GameState.stats.max_health)
 	var weapon := WEAPON_SCENE.instantiate()
 	add_child(weapon)
@@ -18,7 +20,12 @@ func _physics_process(delta: float) -> void:
 		Input.get_axis("ui_left", "ui_right"),
 		Input.get_axis("ui_up", "ui_down")
 	)
-	velocity = dir.normalized() * float(GameState.stats.speed) if dir != Vector2.ZERO else Vector2.ZERO
+	if touch_controls and touch_controls.has_method("get_movement_vector"):
+		var touch_dir: Vector2 = touch_controls.call("get_movement_vector")
+		if touch_dir.length_squared() > 0.0001:
+			dir = touch_dir
+	dir = dir.limit_length(1.0)
+	velocity = dir * float(GameState.stats.speed)
 	move_and_slide()
 
 	var vp := get_viewport_rect().size
