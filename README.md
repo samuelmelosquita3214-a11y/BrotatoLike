@@ -145,3 +145,8 @@ tests/unit/                 Headless unit tests for gameplay rules
 ## Licence
 
 MIT. See [MIT Licence](LICENSE).
+
+
+### Enemy crowd movement
+
+Enemies gently steer away from nearby enemies while continuing to pursue the player. This reduces visual stacking in dense waves without changing their configured movement speed. The active enemy cap remains 30 pending Android performance measurements.
