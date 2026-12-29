@@ -54,3 +54,10 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - Enemy damage now clamps health at zero and ignores negative damage.
 - Defeated enemies enter an idempotent dead state before rewards are granted. Further hits cannot award duplicate XP or gold while the node is waiting for deletion.
 - Added six pure unit tests covering living/dead state and damage boundaries.
+
+
+## Enemy crowd scan and hit feedback
+
+- Enemy neighbour positions are now refreshed every 0.12 seconds rather than rescanned on every physics frame. Steering still updates every physics frame using the cached local offsets. This reduces repeated scene-group queries, at the cost of slightly stale separation data between refreshes.
+- Enemies briefly flash white for 0.09 seconds when hit, then restore their type color. This gives immediate damage feedback without spawning particles or additional nodes.
+- This is a bounded-work optimization, not a measured performance result. Profile with a full 30-enemy arena on the target Android device before changing the cap or refresh interval.
