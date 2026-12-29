@@ -26,3 +26,17 @@ A successful headless CI run does not prove Android performance. The following s
 - Longer play sessions covering multiple waves, shop transitions, level-up choices, defeat, and restart.
 
 Do not treat the 30-enemy cap as a verified hardware benchmark until those device tests have been completed.
+
+
+## Projectile budget and cleanup
+
+- Added a hard cap of 80 live projectiles. Weapon firing is skipped while the cap is reached, avoiding unbounded projectile-node growth during high fire-rate builds.
+- Clamped effective weapon fire rate to 0.25–8.0 shots per second so invalid or extreme upgrade values cannot create a zero/near-zero firing interval.
+- Projectiles now join a dedicated group and are removed when they leave the visible viewport plus a 48 px margin, in addition to their existing lifetime timeout.
+- Added six pure unit tests for projectile budget and fire-rate bounds.
+
+## Manual validation still required
+
+- Stress-test dense enemy waves with high fire-rate upgrades and verify the active projectile count never exceeds 80.
+- Verify bullets still hit enemies correctly and disappear at arena edges on desktop and Android aspect ratios.
+- Measure frame time and memory on the target Android device; the cap is a conservative guard, not a device benchmark.
