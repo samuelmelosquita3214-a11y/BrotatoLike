@@ -36,14 +36,15 @@ Each spawn rolls a type:
 | Normal | the rest | 80 | 30 | 10 | 5 | 2 |
 
 Health is multiplied by `1 + wave * 0.15` and damage by `1 + wave * 0.10`.
-Contact damage is applied at most twice a second.
+Each enemy has a 0.5-second contact cooldown. The player also receives 0.70 seconds of global invulnerability after a hit, preventing multiple nearby enemies from applying damage simultaneously.
 
 ### Player and shop
 
 Starting stats live on the `GameState` autoload: 100 max health, speed 200,
 damage 15, fire rate 1.0, bullet speed 400, armour 0, and XP and gold
 multipliers of 1.0. Incoming damage is reduced by armour, but at least 1
-damage always gets through. Position is clamped 18 pixels in from each edge
+damage always gets through. After taking a hit, the player is invulnerable for
+0.70 seconds. Health is clamped at zero and the death event fires only once. Position is clamped 18 pixels in from each edge
 of the window.
 
 The shop draws three entries from this pool. The labels are the ones shown
