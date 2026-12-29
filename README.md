@@ -55,7 +55,7 @@ on the buttons.
 | +25 Max HP | `max_health` | +25, and current health rises by 25 up to the new maximum | 8 |
 | +5 Damage | `damage` | +5 | 10 |
 | +0.3 Fire Rate | `fire_rate` | +0.3 | 12 |
-| +5% Critical Chance | `critical_chance` | +0.05 (5 percentage points) | 9 |
+| +5% Critical Chance | `critical_chance` | +0.05 (5 percentage points), capped at 75% | 9 |
 | +30 Speed | `speed` | +30 | 6 |
 | +2 Armor | `armor` | +2 | 8 |
 | +80 Bullet Speed | `bullet_speed` | +80 | 7 |
@@ -168,3 +168,6 @@ Projectiles use swept physics queries during physics updates to reduce missed hi
 ### Critical hits
 
 The weapon has a 5% base critical-hit chance. Critical hits deal 1.75× damage and are shown with a larger orange-red projectile. The shop and level-up upgrade pool includes a +5 percentage-point critical chance upgrade. Critical chance is capped at 75%.
+
+
+Critical chance upgrades disappear from both the shop and level-up choices once the 75% cap is reached. Applying the upgrade is also clamped, so repeated or externally supplied upgrades cannot exceed the cap.
