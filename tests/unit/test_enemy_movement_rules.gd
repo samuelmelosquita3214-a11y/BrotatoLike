@@ -12,9 +12,9 @@ func test_enemy_velocity_respects_speed_limit() -> void:
 	assert_almost_eq(velocity.length(), 50.0)
 
 func test_enemy_separates_from_nearby_enemy() -> void:
-	var offsets: Array[Vector2] = [Vector2.LEFT * 10.0]
+	var offsets: Array[Vector2] = [Vector2.UP * 10.0]
 	var velocity := EnemyMovementRules.steering_velocity(Vector2.RIGHT * 100.0, offsets, 80.0)
-	assert_true(velocity.y < 0.0, "neighbour to the left pushes this enemy away")
+	assert_true(velocity.y > 0.0, "neighbour above pushes this enemy downward")
 	assert_almost_eq(velocity.length(), 80.0)
 
 func test_symmetric_neighbours_do_not_create_lateral_bias() -> void:
