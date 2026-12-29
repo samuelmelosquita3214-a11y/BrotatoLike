@@ -69,3 +69,11 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - The cached target is reacquired immediately when it becomes invalid or is marked dead. With no available target, the empty result is also cached until the refresh interval expires, avoiding a scan on every firing attempt.
 - The policy is isolated in `scripts/logic/TargetingRules.gd` and covered by six unit tests in `tests/unit/test_targeting_rules.gd`.
 - This reduces repeated target searches at high fire rates, but may aim at a target that is no longer the nearest for up to 0.18 seconds. Validate feel and CPU cost in a real Godot run before tuning.
+
+
+## Continuous projectile collision
+
+- Projectiles now advance in `_physics_process` and use a swept ray query from the current position to the next physics position. This detects enemy bodies along the full segment and reduces tunneling at high projectile speeds.
+- The query excludes the player so shots do not immediately collide with the character they originate from. It only considers physics bodies, not other areas.
+- Projectile lifetime and movement-step calculations are isolated in `ProjectileRules.gd`, with five additional unit tests for travel distance and lifetime boundaries.
+- This changes collision handling from `Area2D.body_entered` to a per-projectile physics ray query. Profile with the 80-projectile cap on target hardware; verify collisions against all enemy types and confirm no unintended hits on other physics bodies.
