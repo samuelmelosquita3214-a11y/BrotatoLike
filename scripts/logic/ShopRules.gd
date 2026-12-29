@@ -2,6 +2,7 @@ extends RefCounted
 ## Pure shop rules: rolling offers from the upgrade pool, affordability and purchase.
 
 const OFFER_COUNT := 3
+const MAX_CRITICAL_CHANCE := 0.75
 
 
 ## Returns up to `count` distinct upgrades from `pool`, in random order. The pool is
@@ -31,7 +32,19 @@ static func gold_after_purchase(gold: int, upgrade: Dictionary) -> int:
 	return gold - int(upgrade.cost)
 
 
+## Filters upgrades that have reached a defined stat cap.
+static func available_upgrades(pool: Array, stats: Dictionary) -> Array:
+	var available: Array = []
+	for upgrade in pool:
+		if upgrade.stat == "critical_chance" and float(stats.get("critical_chance", 0.0)) >= MAX_CRITICAL_CHANCE:
+			continue
+		available.append(upgrade)
+	return available
+
+
 ## Adds the upgrade's value to its stat in `stats` (mutates and returns `stats`).
 static func apply_upgrade(stats: Dictionary, upgrade: Dictionary) -> Dictionary:
 	stats[upgrade.stat] += upgrade.value
+	if upgrade.stat == "critical_chance":
+		stats[upgrade.stat] = minf(float(stats[upgrade.stat]), MAX_CRITICAL_CHANCE)
 	return stats
