@@ -136,7 +136,7 @@ and pushes to `master` or `feat/mobile-survival-stability`. See
 project.godot              Godot 4.6 project, main scene, GameState autoload
 scenes/game/               Wave loop, shop, death screen, HUD
 scenes/player/             Movement, health, armour
-scenes/enemies/            Chase behaviour and the three enemy types
+scenes/enemies/            Chase, ranged attacks, and four enemy types
 scenes/weapons/            Auto-fired weapon and bullets
 scripts/GameState.gd       Run stats, XP, gold, and the upgrade pool
 scripts/logic/              Pure wave, shop, XP, and touch-input rules
