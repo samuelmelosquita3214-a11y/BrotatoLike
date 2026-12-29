@@ -31,6 +31,12 @@ func test_wave_one_values() -> void:
 	assert_eq(tank.damage, 22)
 	assert_eq([tank.xp_value, tank.gold_value], [15, 5])
 
+	var ranged := EnemyScaling.stats_for("ranged", 1, NORMAL_BASE)
+	assert_eq(ranged.speed, 68.0)
+	assert_eq(ranged.health, 27)
+	assert_eq(ranged.damage, 6)
+	assert_eq([ranged.xp_value, ranged.gold_value], [7, 3])
+
 
 func test_unknown_type_falls_back_to_normal() -> void:
 	assert_eq(EnemyScaling.stats_for("mystery", 3, NORMAL_BASE), EnemyScaling.stats_for("normal", 3, NORMAL_BASE))
@@ -45,12 +51,14 @@ func test_stats_match_original_formulas_for_many_waves() -> void:
 		assert_eq(EnemyScaling.stats_for("speeder", wave, NORMAL_BASE).damage, int(8 * dmg_scale), "speeder dmg wave %d" % wave)
 		assert_eq(EnemyScaling.stats_for("tank", wave, NORMAL_BASE).health, int(80 * hp_scale), "tank hp wave %d" % wave)
 		assert_eq(EnemyScaling.stats_for("tank", wave, NORMAL_BASE).damage, int(20 * dmg_scale), "tank dmg wave %d" % wave)
+		assert_eq(EnemyScaling.stats_for("ranged", wave, NORMAL_BASE).health, int(24 * hp_scale), "ranged hp wave %d" % wave)
+		assert_eq(EnemyScaling.stats_for("ranged", wave, NORMAL_BASE).damage, int(6 * dmg_scale), "ranged dmg wave %d" % wave)
 		assert_eq(EnemyScaling.stats_for("normal", wave, NORMAL_BASE).health, int(30 * hp_scale), "normal hp wave %d" % wave)
 		assert_eq(EnemyScaling.stats_for("normal", wave, NORMAL_BASE).damage, int(10 * dmg_scale), "normal dmg wave %d" % wave)
 
 
 func test_enemies_get_tougher_every_wave() -> void:
-	for type in ["normal", "speeder", "tank"]:
+	for type in ["normal", "speeder", "tank", "ranged"]:
 		var previous := EnemyScaling.stats_for(type, 0, NORMAL_BASE)
 		for wave in range(1, 20):
 			var current := EnemyScaling.stats_for(type, wave, NORMAL_BASE)
