@@ -12,7 +12,8 @@ and fires on its own. There is no separate fire button.
 
 Defeated enemies award experience and gold. Experience raises your level.
 The first level needs 10 XP, and each later threshold is the previous one
-multiplied by 1.4. Levelling does not open a choice on its own. When the
+multiplied by 1.4. Each level-up pauses the run and offers three free upgrades;
+if one XP reward crosses several thresholds, the choices are queued. When the
 wave timer reaches zero, every enemy is removed, the wave number increases,
 and a shop offers three upgrades drawn at random. You can buy any you can
 afford, then continue. There is no win condition. Later waves spawn faster
@@ -79,8 +80,9 @@ arrow keys and gamepad D-pad/left stick. WASD is not bound.
 | (none) | The weapon fires by itself at the nearest enemy, and only while an enemy exists |
 | Mouse click | Shop upgrades, Continue to Wave, and Play Again |
 
-Shop and death buttons are ordinary `Button` nodes. The scripts do not call
-`grab_focus()`, so keyboard or gamepad UI focus is not set up for them.
+Shop, level-up, and death screens use standard Godot `Button` controls.
+Keyboard and gamepad focus is set for the first level-up choice, but not for
+the shop or death-screen buttons.
 
 ## Accessibility notes
 
@@ -122,8 +124,9 @@ Godot can print a script error and still exit 0. Treat any `SCRIPT ERROR`,
 build. A headless editor import may also print `ERROR: Malformed message!`
 from the debug adapter. That line is not a script failure.
 
-GitHub Actions runs the same two commands on pull requests and on pushes to
-`master`. See [`.github/workflows/build.yml`](.github/workflows/build.yml).
+GitHub Actions runs import, boot, and headless logic tests on pull requests
+and pushes to `master` or `feat/mobile-survival-stability`. See
+[`.github/workflows/build.yml`](.github/workflows/build.yml).
 
 ## Layout
 
@@ -134,6 +137,8 @@ scenes/player/             Movement, health, armour
 scenes/enemies/            Chase behaviour and the three enemy types
 scenes/weapons/            Auto-fired weapon and bullets
 scripts/GameState.gd       Run stats, XP, gold, and the upgrade pool
+scripts/logic/              Pure wave, shop, XP, and touch-input rules
+tests/unit/                 Headless unit tests for gameplay rules
 ```
 
 ## Licence
