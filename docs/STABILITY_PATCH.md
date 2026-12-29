@@ -20,7 +20,7 @@ The existing GitHub Actions workflow imports the Godot project, boots the main s
 
 A successful headless CI run does not prove Android performance. The following still require a real Android build and device test:
 
-- Touch-first movement controls and responsive mobile UI.
+- Virtual joystick movement is implemented; touch interaction, screen scaling, and shop taps still require physical Android validation.
 - Android export preset, export templates, and signing configuration.
 - Frame-time and memory profiling on the Moto G53 5G.
 - Longer play sessions covering multiple waves, shop transitions, level-up choices, defeat, and restart.
