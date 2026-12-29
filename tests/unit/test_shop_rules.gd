@@ -85,3 +85,33 @@ func test_reset_restores_default_critical_chance() -> void:
 	gs.reset()
 	assert_almost_eq(float(gs.stats.critical_chance), 0.05, 0.0001)
 	gs.free()
+
+
+func test_critical_upgrade_is_hidden_at_cap() -> void:
+	var gs = GameStateScript.new()
+	gs.reset()
+	gs.stats.critical_chance = 0.75
+	var available := ShopRules.available_upgrades(_pool(), gs.stats)
+	for upgrade in available:
+		assert_ne(upgrade.stat, "critical_chance")
+	gs.free()
+
+
+func test_critical_upgrade_remains_available_below_cap() -> void:
+	var gs = GameStateScript.new()
+	gs.reset()
+	gs.stats.critical_chance = 0.70
+	var available := ShopRules.available_upgrades(_pool(), gs.stats)
+	var found := false
+	for upgrade in available:
+		if upgrade.stat == "critical_chance":
+			found = true
+	assert_true(found)
+	gs.free()
+
+
+func test_critical_upgrade_never_exceeds_cap() -> void:
+	var stats := {"critical_chance": 0.70}
+	var upgrade := {"stat": "critical_chance", "value": 0.10}
+	ShopRules.apply_upgrade(stats, upgrade)
+	assert_almost_eq(float(stats.critical_chance), 0.75, 0.0001)
