@@ -67,6 +67,7 @@ func reset() -> void:
 		"speed": 200.0,
 		"damage": 15,
 		"fire_rate": 1.0,
+		"critical_chance": 0.05,
 		"bullet_speed": 400.0,
 		"armor": 0,
 		"xp_mult": 1.0,
