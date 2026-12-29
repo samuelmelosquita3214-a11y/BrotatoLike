@@ -162,3 +162,8 @@ The automatic weapon caches its nearest target for up to 0.18 seconds, refreshin
 
 
 Projectiles use swept physics queries during physics updates to reduce missed hits at high speeds. The movement and lifetime boundary rules have dedicated unit coverage.
+
+
+### Critical hits
+
+The weapon has a 5% base critical-hit chance. Critical hits deal 1.75× damage and are shown with a larger orange-red projectile. The shop and level-up upgrade pool includes a +5 percentage-point critical chance upgrade. Critical chance is capped at 75%.
