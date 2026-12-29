@@ -72,8 +72,16 @@ func test_apply_upgrade_adds_value_to_stat() -> void:
 func test_upgrade_pool_is_well_formed() -> void:
 	var gs = GameStateScript.new()
 	gs.reset()
-	assert_eq(_pool().size(), 8)
+	assert_eq(_pool().size(), 9)
 	for upgrade in _pool():
 		assert_true(gs.stats.has(upgrade.stat), "%s targets a real stat" % upgrade.label)
 		assert_true(int(upgrade.cost) > 0, "%s has a positive cost" % upgrade.label)
+	gs.free()
+
+
+func test_reset_restores_default_critical_chance() -> void:
+	var gs = GameStateScript.new()
+	gs.stats.critical_chance = 0.6
+	gs.reset()
+	assert_almost_eq(float(gs.stats.critical_chance), 0.05, 0.0001)
 	gs.free()
