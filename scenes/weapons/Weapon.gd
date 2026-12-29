@@ -36,8 +36,8 @@ func _shoot() -> void:
 func _is_target_usable(candidate: Node2D) -> bool:
 	if candidate == null or not is_instance_valid(candidate):
 		return false
-	if candidate.is_in_group("enemies") and "is_dead" in candidate:
-		return not candidate.is_dead
+	if candidate.is_in_group("enemies"):
+		return candidate.get("is_dead") != true
 	return true
 
 
