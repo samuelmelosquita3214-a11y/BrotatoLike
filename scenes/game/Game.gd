@@ -5,6 +5,7 @@ const ENEMY_SCENE  = preload("res://scenes/enemies/Enemy.tscn")
 const WaveRules    = preload("res://scripts/logic/WaveRules.gd")
 const ShopRules    = preload("res://scripts/logic/ShopRules.gd")
 const LevelUpRules = preload("res://scripts/logic/LevelUpRules.gd")
+const TouchControlsScript = preload("res://scripts/logic/TouchControls.gd")
 
 var player: Node2D = null
 var wave_timer  := 0.0
@@ -15,6 +16,7 @@ var shop_layer: CanvasLayer = null
 var _shop_items: Array = []  # [{btn, upgrade}]
 var level_up_layer: CanvasLayer = null
 var _pending_levels: Array[int] = []
+var touch_controls: Control = null
 
 var hud_health: Label
 var hud_wave:   Label
@@ -29,6 +31,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	_setup_background()
 	_setup_hud()
+	_setup_touch_controls()
 
 	player = PLAYER_SCENE.instantiate()
 	player.died.connect(_on_player_died)
@@ -63,9 +66,22 @@ func _process(delta: float) -> void:
 
 # ── Wave flow ────────────────────────────────────────────────────────────────
 
+func _setup_touch_controls() -> void:
+	var touch_layer := CanvasLayer.new()
+	touch_layer.layer = 1
+	add_child(touch_layer)
+	touch_controls = Control.new()
+	touch_controls.set_script(TouchControlsScript)
+	touch_controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	touch_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch_layer.add_child(touch_controls)
+
+
 func _start_wave() -> void:
 	get_tree().paused = false
 	in_shop = false
+	if touch_controls:
+		touch_controls.visible = true
 	wave_timer  = WaveRules.WAVE_DURATION
 	spawn_timer = WaveRules.FIRST_SPAWN_DELAY
 	hud_wave.text = "Wave %d" % GameState.wave
@@ -108,6 +124,8 @@ func _spawn_enemy() -> void:
 
 func _open_shop() -> void:
 	in_shop = true
+	if touch_controls:
+		touch_controls.visible = false
 	get_tree().paused = true
 	_shop_items = []
 
@@ -229,6 +247,8 @@ func _maybe_open_level_up() -> void:
 
 func _open_level_up(level: int) -> void:
 	get_tree().paused = true
+	if touch_controls:
+		touch_controls.visible = false
 
 	level_up_layer = CanvasLayer.new()
 	level_up_layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -295,6 +315,8 @@ func _choose_level_up(upgrade: Dictionary) -> void:
 		level_up_layer = null
 	if not game_over:
 		get_tree().paused = false
+	if _pending_levels.is_empty() and touch_controls:
+		touch_controls.visible = true
 	call_deferred("_maybe_open_level_up")
 
 
@@ -305,6 +327,8 @@ func _on_player_died() -> void:
 		return
 	in_shop = true
 	game_over = true
+	if touch_controls:
+		touch_controls.visible = false
 	_pending_levels.clear()
 	get_tree().paused = true
 	_show_game_over()
