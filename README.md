@@ -78,7 +78,7 @@ arrow keys and gamepad D-pad/left stick. WASD is not bound.
 | Gamepad D-pad or left stick | Move, through the built-in `ui_left`, `ui_right`, `ui_up`, and `ui_down` actions |
 | Touch screen | Press and drag on the left 55% of the screen to move with the virtual joystick |
 | (none) | The weapon fires by itself at the nearest enemy, and only while an enemy exists |
-| Mouse click | Shop upgrades, Continue to Wave, and Play Again |
+| Mouse click or touch tap | Shop upgrades, level-up choices, Continue to Wave, and Play Again |
 
 Shop, level-up, and death screens use standard Godot `Button` controls.
 Keyboard and gamepad focus is set for the first level-up choice, but not for
@@ -86,7 +86,7 @@ the shop or death-screen buttons.
 
 ## Accessibility notes
 
-**Input options.** Movement supports the built-in `ui_left`, `ui_right`, `ui_up`, and `ui_down` actions plus a virtual joystick on touch screens. On touch devices, press and drag on the left 55% of the screen. Arrow keys and gamepad D-pad/left stick are also supported; WASD is not bound. The weapon fires automatically; there is no fire button to press. Shop and death-screen buttons require a mouse click: `grab_focus()` is not called anywhere, so keyboard and gamepad navigation of those buttons is not available.
+**Input options.** Movement supports the built-in `ui_left`, `ui_right`, `ui_up`, and `ui_down` actions plus a virtual joystick on touch screens. On touch devices, press and drag on the left 55% of the screen. Arrow keys and gamepad D-pad/left stick are also supported; WASD is not bound. The weapon fires automatically; there is no fire button to press. Shop and death-screen buttons accept pointer/touch activation; keyboard and gamepad focus is not configured for those screens.
 
 **Colour reliance.** The HP counter in the HUD changes colour as health falls: white above 60%, orange between 30% and 60%, and red below 30% (`scenes/game/Game.gd`). The numeric HP value is always shown alongside the colour change, so the information is not conveyed by colour alone. Enemy types and the player are distinguished by circle size and fill colour; there is no text label or shape variation for enemy type in-game.
 
