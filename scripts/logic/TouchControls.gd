@@ -36,6 +36,10 @@ func _input(event: InputEvent) -> void:
 			queue_redraw()
 
 
+func reset_input_state() -> void:
+	_reset_stick()
+
+
 func get_movement_vector() -> Vector2:
 	if active_touch_id == -1:
 		return Vector2.ZERO
