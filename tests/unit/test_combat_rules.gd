@@ -38,3 +38,12 @@ func test_critical_hit_applies_multiplier() -> void:
 func test_negative_damage_never_becomes_positive() -> void:
 	assert_eq(CombatRules.damage_for_hit(-10, true), 0)
 	assert_eq(CombatRules.damage_for_hit(-10, false), 0)
+
+
+func test_seeded_roll_does_not_depend_on_global_random_state() -> void:
+	seed(99)
+	var expected := randf()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 123
+	CombatRules.roll_critical(0.5, rng)
+	assert_eq(randf(), expected)
