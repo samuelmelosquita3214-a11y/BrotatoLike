@@ -1,5 +1,7 @@
 extends Area2D
 
+const ProjectileRules = preload("res://scripts/logic/ProjectileRules.gd")
+
 var direction := Vector2.RIGHT
 var speed := 400.0
 var damage := 15
@@ -22,11 +24,11 @@ func setup(dir: Vector2, spd: float, dmg: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	lifetime -= delta
-	if lifetime <= 0.0:
+	if ProjectileRules.is_expired(lifetime):
 		queue_free()
 		return
 
-	var next_position := global_position + direction * speed * delta
+	var next_position := ProjectileRules.next_position(global_position, direction, speed, delta)
 	var query := PhysicsRayQueryParameters2D.create(global_position, next_position)
 	query.collision_mask = collision_mask
 	query.collide_with_areas = false
@@ -40,8 +42,8 @@ func _physics_process(delta: float) -> void:
 
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
-		var collider: Object = hit.get("collider")
-		if collider is Node and collider.is_in_group("enemies") and collider.has_method("take_damage"):
+		var collider := hit.get("collider") as Node
+		if collider != null and collider.is_in_group("enemies") and collider.has_method("take_damage"):
 			collider.call("take_damage", damage)
 		queue_free()
 		return
