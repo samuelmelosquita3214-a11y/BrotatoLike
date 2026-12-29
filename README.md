@@ -150,3 +150,6 @@ MIT. See [MIT Licence](LICENSE).
 ### Enemy crowd movement
 
 Enemies gently steer away from nearby enemies while continuing to pursue the player. This reduces visual stacking in dense waves without changing their configured movement speed. The active enemy cap remains 30 pending Android performance measurements.
+
+
+Enemy defeat is guarded against duplicate reward grants: once an enemy reaches zero health, later hits are ignored while it is removed from the scene.
