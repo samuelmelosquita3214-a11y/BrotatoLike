@@ -66,11 +66,10 @@ Circles are drawn in code. There are no sprite or audio files.
 
 ## Controls
 
-Movement is read in `scenes/player/Player.gd` with
-`Input.get_axis("ui_left", "ui_right")` and
-`Input.get_axis("ui_up", "ui_down")`. This project does not define an input
-map, so the engine defaults for those actions apply. On Godot 4.6.3 they are
-the arrow keys, the gamepad D-pad, and the left stick. WASD is not bound.
+Movement supports keyboard/gamepad and a virtual joystick on touch screens. On
+touch devices, press and drag on the left 55% of the screen; the stick appears
+under the finger and supports analog movement. Keyboard defaults remain the
+arrow keys and gamepad D-pad/left stick. WASD is not bound.
 
 | Input | What it does |
 | --- | --- |
