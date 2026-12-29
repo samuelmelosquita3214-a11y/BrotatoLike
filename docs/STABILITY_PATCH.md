@@ -94,3 +94,13 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - The critical chance upgrade is filtered out of both shop offers and level-up choices after the cap is reached, preventing wasted purchases and dead choices.
 - Supplying a seeded random-number generator to the critical roll no longer consumes the global random stream. This keeps deterministic combat tests isolated from unrelated game randomness.
 - Added tests for cap filtering, below-cap availability, clamped application, and global RNG isolation. These tests are authored but still require execution with Godot 4.6.3.
+
+
+## Ranged enemy and projectile budget
+
+- Added a fourth enemy archetype with a distinct cyan outline. It keeps a preferred distance band from the player and repositions when the player gets too close or far away.
+- Ranged enemies fire a low-speed projectile only within a defined range, with a 2.4-second cooldown and an initial 1.1-second delay. Base damage is lower than the standard contact enemy.
+- Enemy projectiles use a swept ray query, exclude enemy bodies, and only damage the player group. They expire after 3.2 seconds, are removed outside the viewport, and have a separate hard cap of 24.
+- Updated the spawn distribution to 20% speeder, 12% tank, 13% ranged, and 55% normal.
+- Added deterministic unit coverage for ranged movement spacing, firing range, cooldown, and updated spawn distribution.
+- The new projectile collision path and actual encounter balance still require Godot runtime and Android device validation. The 24-projectile budget is a guardrail, not a measured Moto G53 benchmark.
