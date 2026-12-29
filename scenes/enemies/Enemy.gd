@@ -111,7 +111,7 @@ func _update_ranged_attack(delta: float, to_player: Vector2) -> void:
 		return
 	if get_tree().get_nodes_in_group("enemy_projectiles").size() >= EnemyProjectile.MAX_ENEMY_PROJECTILES:
 		return
-	var projectile := ENEMY_PROJECTILE_SCENE.instantiate()
+	var projectile = ENEMY_PROJECTILE_SCENE.instantiate()
 	get_tree().current_scene.add_child(projectile)
 	projectile.global_position = global_position
 	projectile.setup(to_player.normalized(), RANGED_PROJECTILE_SPEED, damage)
