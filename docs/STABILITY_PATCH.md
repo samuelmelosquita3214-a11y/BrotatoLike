@@ -104,3 +104,5 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - Updated the spawn distribution to 20% speeder, 12% tank, 13% ranged, and 55% normal.
 - Added deterministic unit coverage for ranged movement spacing, firing range, cooldown, and updated spawn distribution.
 - The new projectile collision path and actual encounter balance still require Godot runtime and Android device validation. The 24-projectile budget is a guardrail, not a measured Moto G53 benchmark.
+
+- Wave transitions now clear both player and enemy projectile groups before opening the shop, preventing a delayed enemy shot from carrying into the next wave.
