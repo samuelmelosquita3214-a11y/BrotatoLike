@@ -47,3 +47,10 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - Enemies now blend direct pursuit of the player with a small separation steering force from nearby enemies inside a 38 px radius. This reduces exact overlap and makes crowds less visually stacked while preserving the original enemy speed.
 - The steering calculation is isolated in `EnemyMovementRules.gd` and covered by six deterministic tests (pursuit, speed bound, separation, symmetry, zero speed and zero target).
 - The current implementation scans the active enemy group per enemy physics tick. With the existing 30-enemy cap this is bounded, but it still needs profiling on the target phone before increasing the cap.
+
+
+## Enemy defeat safety
+
+- Enemy damage now clamps health at zero and ignores negative damage.
+- Defeated enemies enter an idempotent dead state before rewards are granted. Further hits cannot award duplicate XP or gold while the node is waiting for deletion.
+- Added six pure unit tests covering living/dead state and damage boundaries.
