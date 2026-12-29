@@ -77,3 +77,12 @@ Do not treat the 30-enemy cap as a verified hardware benchmark until those devic
 - The query excludes the player so shots do not immediately collide with the character they originate from. It only considers physics bodies, not other areas.
 - Projectile lifetime and movement-step calculations are isolated in `ProjectileRules.gd`, with five additional unit tests for travel distance and lifetime boundaries.
 - This changes collision handling from `Area2D.body_entered` to a per-projectile physics ray query. Profile with the 80-projectile cap on target hardware; verify collisions against all enemy types and confirm no unintended hits on other physics bodies.
+
+
+## Critical-hit progression
+
+- Added a base critical chance of 5% to player stats and a shop/level-up pool upgrade that adds 5 percentage points for 9 gold.
+- Weapon shots roll critical status once at creation. Critical damage uses a 1.75x multiplier and is rounded to an integer; critical projectiles use a larger orange-red visual marker.
+- Critical chance is clamped between 0% and 75%, and the damage helper preserves zero damage as zero. The pure rules are covered by seven unit tests, including deterministic seeded rolls and boundary handling.
+- The shop rules suite now checks the nine-entry upgrade pool and verifies that a run reset restores the 5% default.
+- This is a first balance pass. Validate actual critical frequency, readability on small screens, and upgrade economy during a full run before tuning values.
