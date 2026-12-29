@@ -56,11 +56,12 @@ func _physics_process(delta: float) -> void:
 func _is_outside_viewport() -> bool:
 	var rect := get_viewport().get_visible_rect()
 	var margin := 48.0
-	return global_position.x < rect.position.x - margin \\
-		or global_position.y < rect.position.y - margin \\
-		or global_position.x > rect.end.x + margin \\
+	return (
+		global_position.x < rect.position.x - margin
+		or global_position.y < rect.position.y - margin
+		or global_position.x > rect.end.x + margin
 		or global_position.y > rect.end.y + margin
-
+	)
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, 5.0, Color(1.0, 0.9, 0.1))
