@@ -18,6 +18,6 @@ static func roll_critical(chance: float, rng: RandomNumberGenerator = null) -> b
 
 static func damage_for_hit(base_damage: int, critical: bool, multiplier: float = DEFAULT_MULTIPLIER) -> int:
 	var safe_damage := maxi(0, base_damage)
-	if not critical:
+	if safe_damage == 0 or not critical:
 		return safe_damage
 	return maxi(1, roundi(float(safe_damage) * maxf(1.0, multiplier)))
