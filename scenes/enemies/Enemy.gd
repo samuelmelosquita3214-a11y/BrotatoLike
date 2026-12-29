@@ -13,6 +13,8 @@ var contact_timer := 0.0
 const CONTACT_RATE := 0.5
 
 const EnemyScaling = preload("res://scripts/logic/EnemyScaling.gd")
+const EnemyMovementRules = preload("res://scripts/logic/EnemyMovementRules.gd")
+const SEPARATION_RADIUS := 38.0
 
 func setup_type(type: String, wave: int) -> void:
 	var base := {"speed": speed, "health": health, "damage": damage, "xp_value": xp_value, "gold_value": gold_value}
@@ -40,9 +42,26 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 
 func _physics_process(delta: float) -> void:
-	if player == null:
-		return
-	velocity = (player.global_position - global_position).normalized() * speed
+	if player == null or not is_instance_valid(player):
+		player = get_tree().get_first_node_in_group("player") as Node2D
+		if player == null:
+			velocity = Vector2.ZERO
+			return
+
+	var separation_offsets: Array[Vector2] = []
+	var separation_radius_squared := SEPARATION_RADIUS * SEPARATION_RADIUS
+	for other in get_tree().get_nodes_in_group("enemies"):
+		if other == self or not is_instance_valid(other) or not other is Node2D:
+			continue
+		var offset: Vector2 = global_position - other.global_position
+		if offset.length_squared() < separation_radius_squared:
+			separation_offsets.append(offset)
+
+	velocity = EnemyMovementRules.steering_velocity(
+		player.global_position - global_position,
+		separation_offsets,
+		speed
+	)
 	move_and_slide()
 
 	contact_timer -= delta
