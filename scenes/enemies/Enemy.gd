@@ -51,9 +51,12 @@ func _physics_process(delta: float) -> void:
 	var separation_offsets: Array[Vector2] = []
 	var separation_radius_squared := SEPARATION_RADIUS * SEPARATION_RADIUS
 	for other in get_tree().get_nodes_in_group("enemies"):
-		if other == self or not is_instance_valid(other) or not other is Node2D:
+		if other == self or not is_instance_valid(other):
 			continue
-		var offset: Vector2 = global_position - other.global_position
+		var other_node := other as Node2D
+		if other_node == null:
+			continue
+		var offset: Vector2 = global_position - other_node.global_position
 		if offset.length_squared() < separation_radius_squared:
 			separation_offsets.append(offset)
 
