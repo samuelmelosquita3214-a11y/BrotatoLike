@@ -87,7 +87,7 @@ the shop or death-screen buttons.
 
 ## Accessibility notes
 
-**Input options.** Movement supports the built-in `ui_left`, `ui_right`, `ui_up`, and `ui_down` actions plus a virtual joystick on touch screens. On touch devices, press and drag on the left 55% of the screen. Arrow keys and gamepad D-pad/left stick are also supported; WASD is not bound. The weapon fires automatically; there is no fire button to press. Shop and death-screen buttons accept pointer/touch activation; keyboard and gamepad focus is not configured for those screens.
+**Input options.** Movement supports the built-in `ui_left`, `ui_right`, `ui_up`, and `ui_down` actions plus a virtual joystick on touch screens. On touch devices, press and drag on the left 55% of the screen. Arrow keys and gamepad D-pad/left stick are also supported; WASD is not bound. The weapon fires automatically; there is no fire button to press. Active projectiles are capped at 80, and projectiles leaving the visible arena are cleaned up. Shop and death-screen buttons accept pointer/touch activation; keyboard and gamepad focus is not configured for those screens.
 
 **Colour reliance.** The HP counter in the HUD changes colour as health falls: white above 60%, orange between 30% and 60%, and red below 30% (`scenes/game/Game.gd`). The numeric HP value is always shown alongside the colour change, so the information is not conveyed by colour alone. Enemy types and the player are distinguished by circle size and fill colour; there is no text label or shape variation for enemy type in-game.
 
