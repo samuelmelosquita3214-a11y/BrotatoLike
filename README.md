@@ -159,3 +159,6 @@ Enemy crowd separation samples nearby enemies at a 0.12-second interval to reduc
 
 
 The automatic weapon caches its nearest target for up to 0.18 seconds, refreshing immediately if that target dies or becomes invalid. The target-cache policy has dedicated unit tests.
+
+
+Projectiles use swept physics queries during physics updates to reduce missed hits at high speeds. The movement and lifetime boundary rules have dedicated unit coverage.
