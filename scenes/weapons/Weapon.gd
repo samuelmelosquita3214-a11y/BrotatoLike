@@ -2,11 +2,12 @@ extends Node2D
 
 const BULLET_SCENE = preload("res://scenes/weapons/Bullet.tscn")
 const ProjectileRules = preload("res://scripts/logic/ProjectileRules.gd")
+const TargetingRules = preload("res://scripts/logic/TargetingRules.gd")
 
 var fire_timer := 0.0
 var target_refresh_timer := 0.0
 var cached_target: Node2D = null
-const TARGET_REFRESH_INTERVAL := 0.18
+const TARGET_REFRESH_INTERVAL := TargetingRules.REFRESH_INTERVAL
 
 func _process(delta: float) -> void:
 	fire_timer -= delta
@@ -18,7 +19,7 @@ func _process(delta: float) -> void:
 func _shoot() -> void:
 	if not ProjectileRules.can_spawn(get_tree().get_nodes_in_group("projectiles").size()):
 		return
-	if target_refresh_timer <= 0.0 or not _is_target_usable(cached_target):
+	if TargetingRules.should_refresh(target_refresh_timer, cached_target != null, _is_target_usable(cached_target), cached_target != null and is_instance_valid(cached_target) and cached_target.get("is_dead") == true):
 		cached_target = _nearest_enemy()
 		target_refresh_timer = TARGET_REFRESH_INTERVAL
 	var target := cached_target
